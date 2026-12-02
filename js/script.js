@@ -945,13 +945,25 @@ function colocarTodas() {
   prepararMatrix();
 }
 
+// Ventana pequeña: con contain la escala es el mínimo de ancho y alto, así que
+// baja de 0.5 si el ancho es < 960 (1920 / 2) o el alto es < 540 (1080 / 2)
+const consultaCompacta = window.matchMedia(
+  "(max-width: 959px), (max-height: 539px)",
+);
+
+// Única fuente de verdad del modo: pone o quita la clase y recoloca después
+function aplicarModo() {
+  document.body.classList.toggle("modo-compacto", consultaCompacta.matches);
+  colocarTodas();
+}
+
 // =========================================
 // Arranque
 // =========================================
 
-// Colocación de pantallas
-colocarTodas();
-window.addEventListener("resize", colocarTodas);
+// Colocación de pantallas (y modo compacto en ventanas pequeñas)
+aplicarModo();
+window.addEventListener("resize", aplicarModo);
 
 // Reloj y saludo
 actualizarReloj();
