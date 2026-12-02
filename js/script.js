@@ -935,7 +935,24 @@ function colocarPantalla(elemento, zona) {
   elemento.style.height = `${zona.alto * escala}px`;
 }
 
+// Quita la posición y el tamaño que puso colocarPantalla: los estilos inline
+// ganan a cualquier regla del CSS y no dejarían actuar al grid del modo compacto
+function limpiarPosiciones() {
+  for (const elemento of document.querySelectorAll(".pantalla, .accesos")) {
+    for (const propiedad of ["left", "top", "width", "height"]) {
+      elemento.style.removeProperty(propiedad);
+    }
+  }
+}
+
 function colocarTodas() {
+  // En modo compacto las coloca el CSS (grid), no la imagen de fondo
+  if (consultaCompacta.matches) {
+    limpiarPosiciones();
+    prepararMatrix();
+    return;
+  }
+
   colocarPantalla(canvasMatrix, PANTALLAS.matrix);
   colocarPantalla(document.getElementById("terminal"), PANTALLAS.terminal);
   colocarPantalla(document.getElementById("notas"), PANTALLAS.notas);
