@@ -580,6 +580,11 @@ body.modo-compacto .pantalla {
 /* #matrix es un id: su clip-path ganaría a la regla de .pantalla */
 body.modo-compacto #matrix {
     clip-path: none;
+    /* Sin esto el canvas mantiene el ancho de su atributo width (el del
+       modo normal) y, como min-width de un hijo de grid es auto, desborda */
+    width: 100%;
+    min-width: 0;
+    /* La altura (260px) ya se la da la regla de .pantalla, igual que a la terminal */
 }
 
 body.modo-compacto .notas {
@@ -599,4 +604,18 @@ body.modo-compacto .toolkit {
 
 body.modo-compacto .accesos {
     min-height: 44px;
+}
+
+/* Los accesos están arriba: abriendo hacia arriba la lista se cortaría */
+body.modo-compacto .accesos ul {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: 0;
+    right: auto;
+    width: min(340px, 100%);
+}
+
+/* En paneles muy estrechos, los botones bajan de línea en vez de salirse */
+body.modo-compacto .toolkit-controles {
+    flex-wrap: wrap;
 }
