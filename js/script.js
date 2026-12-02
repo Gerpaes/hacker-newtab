@@ -919,9 +919,10 @@ const PANTALLAS = {
   toolkit: { x: 1320, y: 86, ancho: 560, alto: 384 },
 };
 
-// Coloca un elemento encima de su zona, imitando background-size: cover
+// Coloca un elemento encima de su zona, imitando background-size: contain
+// (Math.min: la imagen cabe entera, así ninguna pantalla queda fuera de la vista)
 function colocarPantalla(elemento, zona) {
-  const escala = Math.max(
+  const escala = Math.min(
     window.innerWidth / ANCHO_IMAGEN,
     window.innerHeight / ALTO_IMAGEN,
   );

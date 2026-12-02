@@ -24,8 +24,11 @@ body {
     height: 100vh;
     padding: 12px;
 
+    /* contain: la imagen se ve entera y sobran franjas arriba/abajo o a los lados */
     background-image: url("../images/fondo_vacio.png");
-    background-size: cover;
+    background-size: contain;
+    /* Mediana de los píxeles del borde de la imagen: las franjas se funden con ella */
+    background-color: rgb(4, 6, 10);
     background-position: center;
     background-repeat: no-repeat;
 
