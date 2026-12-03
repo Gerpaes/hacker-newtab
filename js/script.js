@@ -919,9 +919,10 @@ const PANTALLAS = {
   toolkit: { x: 1320, y: 86, ancho: 560, alto: 384 },
 };
 
-// Coloca un elemento encima de su zona, imitando background-size: cover
+// Coloca un elemento encima de su zona, imitando background-size: contain
+// (Math.min: la imagen cabe entera, así ninguna pantalla queda fuera de la vista)
 function colocarPantalla(elemento, zona) {
-  const escala = Math.max(
+  const escala = Math.min(
     window.innerWidth / ANCHO_IMAGEN,
     window.innerHeight / ALTO_IMAGEN,
   );
@@ -934,7 +935,24 @@ function colocarPantalla(elemento, zona) {
   elemento.style.height = `${zona.alto * escala}px`;
 }
 
+// Quita la posición y el tamaño que puso colocarPantalla: los estilos inline
+// ganan a cualquier regla del CSS y no dejarían actuar al grid del modo compacto
+function limpiarPosiciones() {
+  for (const elemento of document.querySelectorAll(".pantalla, .accesos")) {
+    for (const propiedad of ["left", "top", "width", "height"]) {
+      elemento.style.removeProperty(propiedad);
+    }
+  }
+}
+
 function colocarTodas() {
+  // En modo compacto las coloca el CSS (grid), no la imagen de fondo
+  if (consultaCompacta.matches) {
+    limpiarPosiciones();
+    prepararMatrix();
+    return;
+  }
+
   colocarPantalla(canvasMatrix, PANTALLAS.matrix);
   colocarPantalla(document.getElementById("terminal"), PANTALLAS.terminal);
   colocarPantalla(document.getElementById("notas"), PANTALLAS.notas);
@@ -944,13 +962,25 @@ function colocarTodas() {
   prepararMatrix();
 }
 
+// Ventana pequeña: con contain la escala es el mínimo de ancho y alto, así que
+// baja de 0.5 si el ancho es < 960 (1920 / 2) o el alto es < 540 (1080 / 2)
+const consultaCompacta = window.matchMedia(
+  "(max-width: 959px), (max-height: 539px)",
+);
+
+// Única fuente de verdad del modo: pone o quita la clase y recoloca después
+function aplicarModo() {
+  document.body.classList.toggle("modo-compacto", consultaCompacta.matches);
+  colocarTodas();
+}
+
 // =========================================
 // Arranque
 // =========================================
 
-// Colocación de pantallas
-colocarTodas();
-window.addEventListener("resize", colocarTodas);
+// Colocación de pantallas (y modo compacto en ventanas pequeñas)
+aplicarModo();
+window.addEventListener("resize", aplicarModo);
 
 // Reloj y saludo
 actualizarReloj();

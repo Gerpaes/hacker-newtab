@@ -24,8 +24,11 @@ body {
     height: 100vh;
     padding: 12px;
 
+    /* contain: la imagen se ve entera y sobran franjas arriba/abajo o a los lados */
     background-image: url("../images/fondo_vacio.png");
-    background-size: cover;
+    background-size: contain;
+    /* Mediana de los píxeles del borde de la imagen: las franjas se funden con ella */
+    background-color: rgb(4, 6, 10);
     background-position: center;
     background-repeat: no-repeat;
 
@@ -521,4 +524,98 @@ body {
 
 .aviso-ok {
     color: rgb(60, 255, 140);
+}
+
+/* =========================================
+   Modo compacto (ventana pequeña: la clase la pone el JS)
+   Las pantallas dejan de ir sobre la imagen y se apilan en un grid
+   ========================================= */
+body.modo-compacto {
+    /* La página crece con el contenido y hace scroll vertical */
+    height: auto;
+    min-height: 100vh;
+
+    /* Una columna en estrecho, dos (o más) si caben de 360px;
+       min(100%, ...) evita el scroll horizontal en ventanas de menos de 360px */
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+    align-content: start;
+    gap: 12px;
+
+    /* Sin imagen: sus monitores ya no coinciden con los paneles */
+    background-image: none;
+}
+
+/* Reloj y accesos ocupan toda la fila; el reloj va primero en el HTML */
+body.modo-compacto .contenido,
+body.modo-compacto .accesos {
+    grid-column: 1 / -1;
+}
+
+body.modo-compacto .contenido {
+    padding: 16px 24px;
+}
+
+/* #reloj es un id (1,0,0): hace falta el id también aquí para ganarle */
+body.modo-compacto #reloj {
+    font-size: clamp(2.5rem, 12vw, 5rem);
+}
+
+/* Paneles en el flujo normal, con marco propio (ya no hay monitor detrás) */
+body.modo-compacto .pantalla,
+body.modo-compacto .accesos {
+    position: relative;
+}
+
+body.modo-compacto .pantalla {
+    /* Altura fija: el contenido hace scroll dentro y no estira la fila */
+    height: 260px;
+    background-color: rgba(5, 8, 15, 0.75);
+    border: 1px solid rgba(80, 150, 255, 0.4);
+    border-radius: 8px;
+    /* Quita la perspectiva de .sysmon y .toolkit (clases: esta regla gana) */
+    clip-path: none;
+}
+
+/* #matrix es un id: su clip-path ganaría a la regla de .pantalla */
+body.modo-compacto #matrix {
+    clip-path: none;
+    /* Sin esto el canvas mantiene el ancho de su atributo width (el del
+       modo normal) y, como min-width de un hijo de grid es auto, desborda */
+    width: 100%;
+    min-width: 0;
+    /* La altura (260px) ya se la da la regla de .pantalla, igual que a la terminal */
+}
+
+body.modo-compacto .notas {
+    height: 220px;
+}
+
+body.modo-compacto .toolkit {
+    height: 360px;
+}
+
+/* Fuente fija legible (clamp con 0.7vw daría 10px) y padding sin perspectiva */
+body.modo-compacto .sysmon,
+body.modo-compacto .toolkit {
+    padding: 12px;
+    font-size: 13px;
+}
+
+body.modo-compacto .accesos {
+    min-height: 44px;
+}
+
+/* Los accesos están arriba: abriendo hacia arriba la lista se cortaría */
+body.modo-compacto .accesos ul {
+    top: calc(100% + 8px);
+    bottom: auto;
+    left: 0;
+    right: auto;
+    width: min(340px, 100%);
+}
+
+/* En paneles muy estrechos, los botones bajan de línea en vez de salirse */
+body.modo-compacto .toolkit-controles {
+    flex-wrap: wrap;
 }
